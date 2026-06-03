@@ -5,7 +5,7 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { useState, useEffect } from 'react';
-import { router } from 'expo-router';
+import { Redirect } from 'expo-router';
 import { useUser } from '../../contexts/UserContext';
 import { SkillsList } from '@/components/SkillsList';
 
@@ -31,13 +31,14 @@ export default function ProfileScreen() {
   };
 
   useEffect(() => {
-    if (!user || (Array.isArray(user) && user.length === 0)) {
-      router.replace('/search-student');
-    }
-    else if (user?.cursus_users && user.cursus_users.length > 0) {
+    if (user?.cursus_users && user.cursus_users.length > 0) {
       setCursus(user.cursus_users[0]);
     }
   }, [user]);
+
+  if (!user || (Array.isArray(user) && user.length === 0)) {
+    return <Redirect href="/search-student" />;
+  }
 
   return (
     <ThemedView style={styles.container}>
