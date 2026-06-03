@@ -1,21 +1,20 @@
-import { StyleSheet, TextInput, TouchableOpacity, Platform, Animated, Alert } from 'react-native';
-import { BlurView } from 'expo-blur';
-import { ThemedView } from '@/components/ThemedView';
 import { ThemedText } from '@/components/ThemedText';
-import { useColorScheme } from '@/hooks/useColorScheme';
-import { Colors } from '@/constants/Colors';
-import { useState, useEffect, useRef } from 'react';
+import { ThemedView } from '@/components/ThemedView';
 import { IconSymbol } from '@/components/ui/IconSymbol';
-import { useIsFocused } from '@react-navigation/native';
+import { Colors } from '@/constants/Colors';
+import { useColorScheme } from '@/hooks/useColorScheme';
 import axios from 'axios';
+import { BlurView } from 'expo-blur';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, Animated, Platform, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
 import { useUser } from '../contexts/UserContext';
-import { useRouter } from 'expo-router';
 
 export default function SearchStudentScreen() {
     const colorScheme = useColorScheme();
     const [searchText, setSearchText] = useState('');
     const [error, setError] = useState<string | null>(null);
-    const isFocused = useIsFocused();
+    const [isFocused, setIsFocused] = useState(false);
     const { accessToken, setUser } = useUser();
     const [isLoading, setIsLoading] = useState(false);
     const router = useRouter();
@@ -24,6 +23,16 @@ export default function SearchStudentScreen() {
     const floatAnim1 = useRef(new Animated.Value(0)).current;
     const floatAnim2 = useRef(new Animated.Value(0)).current;
     const floatAnim3 = useRef(new Animated.Value(0)).current;
+
+    useFocusEffect(
+        useCallback(() => {
+            setIsFocused(true);
+
+            return () => {
+                setIsFocused(false);
+            };
+        }, [])
+    );
 
     const fetchUser = async () => {
         if (!searchText.trim()) {
