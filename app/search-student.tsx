@@ -4,7 +4,7 @@ import { ThemedView } from '@/components/ThemedView';
 import { ThemedText } from '@/components/ThemedText';
 import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
-import { useState, useEffect, useRef, useContext } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { useIsFocused } from '@react-navigation/native';
 import axios from 'axios';
@@ -128,7 +128,7 @@ export default function SearchStudentScreen() {
             floatAnim2.stopAnimation();
             floatAnim3.stopAnimation();
         };
-    }, [isFocused]);
+    }, [isFocused, floatAnim1, floatAnim2, floatAnim3]);
 
     return (
         <ThemedView style={styles.container}>

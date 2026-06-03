@@ -5,11 +5,12 @@ import { useColorScheme } from '@/hooks/useColorScheme';
 import { Colors } from '@/constants/Colors';
 import { IconSymbol } from '@/components/ui/IconSymbol';
 import { useState, useEffect } from 'react';
-import { Redirect } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { useUser } from '../../contexts/UserContext';
 import { SkillsList } from '@/components/SkillsList';
 
 export default function ProfileScreen() {
+  const router = useRouter();
   const colorScheme = useColorScheme();
   const [isExpanded, setIsExpanded] = useState(false);
   const { user, cursus, setCursus } = useUser();

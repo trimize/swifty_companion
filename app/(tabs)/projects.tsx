@@ -29,8 +29,25 @@ type Project = {
 const ProjectCard = ({ project, cursus }: { project: Project, cursus: any }) => {
   const colorScheme = useColorScheme();
   const isValidated = project["validated?"];
+  const isInProgress = project.status === 'in_progress';
+  const isWaitingForCorrection = project.status === 'waiting_for_correction';
+  const isPending = isInProgress || isWaitingForCorrection;
 
-  if (project.cursus_ids[0] != cursus.cursus_id) {
+  const statusIcon = isPending
+    ? 'clock.circle.fill'
+    : isValidated
+      ? 'checkmark.circle.fill'
+      : 'xmark.circle.fill';
+  const statusColor = isPending ? '#FFD700' : isValidated ? '#30D158' : '#FF453A';
+  const statusLabel = isInProgress
+    ? 'In progress'
+    : isWaitingForCorrection
+      ? 'Waiting for correction'
+      : isValidated
+        ? 'Validated'
+        : 'Failed';
+
+  if (project.cursus_ids[0] !== cursus.cursus_id) {
     return null; // Skip rendering if the project is not in the current cursus
   }
 
@@ -57,16 +74,16 @@ const ProjectCard = ({ project, cursus }: { project: Project, cursus: any }) => 
         ]}>
           <IconSymbol
             size={20}
-            name={isValidated ? "checkmark.circle.fill" : "xmark.circle.fill"}
-            color={isValidated ? '#30D158' : '#FF453A'}
+            name={statusIcon}
+            color={statusColor}
           />
           <ThemedText
             style={[
               styles.statusText,
-              { color: isValidated ? '#30D158' : '#FF453A' }
+              { color: statusColor }
             ]}
           >
-            {isValidated ? 'Validated' : 'Failed'}
+            {statusLabel}
           </ThemedText>
         </ThemedView>
       </ThemedView>
@@ -81,13 +98,17 @@ const ProjectCard = ({ project, cursus }: { project: Project, cursus: any }) => 
           style={[
             styles.markBadge,
             {
-              backgroundColor: isValidated
-                ? (colorScheme === 'dark' ? '#30D158' : '#34C759')
-                : (colorScheme === 'dark' ? '#FF453A' : '#FF3B30'),
+              backgroundColor: isPending
+                ? (colorScheme === 'dark' ? '#FFD700' : '#FFCC00')
+                : isValidated
+                  ? (colorScheme === 'dark' ? '#30D158' : '#34C759')
+                  : (colorScheme === 'dark' ? '#FF453A' : '#FF3B30'),
             }
           ]}
         >
-          <ThemedText style={styles.markText}>{project.final_mark}</ThemedText>
+          <ThemedText style={[styles.markText, isPending && styles.markTextPending]}>
+            {project.final_mark ?? '—'}
+          </ThemedText>
         </ThemedView>
       </ThemedView>
     </ThemedView>
@@ -219,6 +240,9 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  markTextPending: {
+    color: '#000000',
   },
   emptyContainer: {
     flex: 1,
